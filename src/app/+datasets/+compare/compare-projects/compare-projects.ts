@@ -102,6 +102,11 @@ export class CompareProjects {
     return match?.matches[field] ?? [];
   }
 
+  protected unchanged(row: ProjectComparisonRowDto) {
+    const base = new Set(row.technologiesBase);
+    return row.technologiesCandidate.filter((short) => base.has(short));
+  }
+
   protected showText(event: Event, row: ProjectComparisonRowDto) {
     this.textRow.set(row);
     this.textPopover().toggle(event);

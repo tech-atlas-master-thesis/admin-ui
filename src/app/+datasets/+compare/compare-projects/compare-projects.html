@@ -111,13 +111,8 @@
           @for (short of row.removed; track short) {
             <span class="compare-chip compare-chip--removed">− {{ labels().get(short) ?? short }}</span>
           }
-          @if (!row.added.length && !row.removed.length) {
-            @for (
-              short of row.technologiesCandidate.length ? row.technologiesCandidate : row.technologiesBase;
-              track short
-            ) {
-              <span class="compare-chip">{{ labels().get(short) ?? short }}</span>
-            }
+          @for (short of unchanged(row); track short) {
+            <span class="compare-chip">{{ labels().get(short) ?? short }}</span>
           }
         </div>
       </td>
