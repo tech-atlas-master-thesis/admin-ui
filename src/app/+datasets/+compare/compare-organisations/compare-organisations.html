@@ -1,0 +1,176 @@
+<p-table
+  [value]="data()?.items ?? []"
+  [lazy]="true"
+  [paginator]="true"
+  dataKey="key"
+  [first]="state().pagination.first ?? TableConstants.INITIAL_OFFSET"
+  [rows]="state().pagination.rows ?? TableConstants.INITIAL_LIMIT"
+  [totalRecords]="data()?.page?.totalRecords ?? 0"
+  [rowsPerPageOptions]="TableConstants.SIZE_OPTIONS"
+  sortMode="multiple"
+  [multiSortMeta]="state().sort"
+  (onSort)="onSort($event)"
+  (onPage)="onPage($event)"
+>
+  <ng-template #caption>
+    <div class="compare-organisations__filters">
+      <input
+        pInputText
+        [placeholder]="'label.search' | transloco"
+        [ngModel]="state().filter.search"
+        (ngModelChange)="onFilter({ search: $event })"
+      />
+      <p-multi-select
+        [options]="changeOptions()"
+        [ngModel]="state().filter.change"
+        (ngModelChange)="onFilter({ change: $event })"
+        [placeholder]="'dataSetCompare.filter.change' | transloco"
+        [showClear]="true"
+      ></p-multi-select>
+      <p-multi-select
+        [options]="attributeOptions()"
+        [ngModel]="state().filter.attribute"
+        (ngModelChange)="onFilter({ attribute: $event })"
+        [placeholder]="'dataSetCompare.filter.attribute' | transloco"
+        [showClear]="true"
+      ></p-multi-select>
+      <div class="compare-organisations__checkbox">
+        <p-check-box
+          inputId="geoFlag"
+          [binary]="true"
+          [ngModel]="state().filter.geoFlag ?? false"
+          (ngModelChange)="onFilter({ geoFlag: $event || undefined })"
+        ></p-check-box>
+        <label for="geoFlag">{{ 'dataSetCompare.filter.geoFlag' | transloco }}</label>
+      </div>
+      @if (state().filter.status; as status) {
+        <p-chip
+          [label]="
+            ('dataSetCompare.attribute.' + status.stage | transloco) + ': ' + status.base + ' → ' + status.candidate
+          "
+          [removable]="true"
+          (onRemove)="onFilter({ status: undefined })"
+        ></p-chip>
+      }
+    </div>
+  </ng-template>
+  <ng-template #header>
+    <tr>
+      <th style="width: 3rem"></th>
+      <th pSortableColumn="name">
+        <div class="table-header-with-actions">
+          {{ 'label.name' | transloco }}<p-sortIcon field="name"></p-sortIcon>
+        </div>
+      </th>
+      <th pSortableColumn="change">
+        <div class="table-header-with-actions">
+          {{ 'dataSetCompare.column.change' | transloco }}<p-sortIcon field="change"></p-sortIcon>
+        </div>
+      </th>
+      <th>{{ 'dataSetCompare.column.attributes' | transloco }}</th>
+      <th pSortableColumn="geoDistanceKm">
+        <div class="table-header-with-actions">
+          {{ 'dataSetCompare.column.geoDistance' | transloco }}<p-sortIcon field="geoDistanceKm"></p-sortIcon>
+        </div>
+      </th>
+      <th class="compare-number">{{ 'label.projects' | transloco }}</th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-row let-expanded="expanded">
+    <tr>
+      <td>
+        <p-button
+          type="button"
+          [pRowToggler]="row"
+          [text]="true"
+          [rounded]="true"
+          [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+        ></p-button>
+      </td>
+      <td>
+        {{ row.name }}
+        @if (row.identity === 'alias') {
+          <span class="compare-organisations__muted">({{ 'dataSetCompare.was' | transloco }} {{ row.nameBase }})</span>
+        }
+      </td>
+      <td>
+        <p-tag
+          [severity]="changeSeverity(row.change)"
+          [value]="'dataSetCompare.organisationChange.' + row.change | transloco"
+        ></p-tag>
+      </td>
+      <td>
+        @for (attribute of row.changedAttributes; track attribute) {
+          <span
+            class="compare-chip"
+            [class.compare-chip--added]="row.attributes[attribute]?.change === 'gained'"
+            [class.compare-chip--removed]="row.attributes[attribute]?.change !== 'gained'"
+          >
+            {{ 'dataSetCompare.attribute.' + attribute | transloco }}
+          </span>
+        }
+      </td>
+      <td class="compare-number" [class.compare-negative]="row.geoFlag">
+        {{ row.geoDistanceKm !== null ? row.geoDistanceKm + ' km' : '' }}
+      </td>
+      <td class="compare-number">{{ row.projects.base ?? '–' }} → {{ row.projects.candidate ?? '–' }}</td>
+    </tr>
+  </ng-template>
+  <ng-template #expandedrow let-row>
+    <tr>
+      <td colspan="6">
+        <div class="compare-organisations__detail">
+          <table class="compare-detail-table">
+            <tr>
+              <th></th>
+              <th>{{ 'dataSetCompare.base' | transloco }}</th>
+              <th>{{ 'dataSetCompare.candidate' | transloco }}</th>
+            </tr>
+            @for (attribute of attributes; track attribute) {
+              @if (row.attributes[attribute]; as diff) {
+                <tr>
+                  <th>{{ 'dataSetCompare.attribute.' + attribute | transloco }}</th>
+                  <td [class.compare-negative]="diff.change !== 'gained'">{{ diff.base | compareValue }}</td>
+                  <td [class.compare-positive]="diff.change !== 'lost'">{{ diff.candidate | compareValue }}</td>
+                </tr>
+              }
+            }
+            @for (stage of stages; track stage) {
+              <tr>
+                <th>{{ 'dataSetCompare.status' | transloco }} {{ 'dataSetCompare.attribute.' + stage | transloco }}</th>
+                <td>{{ row.statusBase[stage] }}</td>
+                <td>{{ row.statusCandidate[stage] }}</td>
+              </tr>
+            }
+            @for (stage of matchStages; track stage) {
+              @let details = matchDetails(row, stage);
+              <tr>
+                <th>
+                  {{ 'dataSetCompare.matchDetails' | transloco }} {{ 'dataSetCompare.attribute.' + stage | transloco }}
+                </th>
+                <td class="compare-organisations__json">{{ details.base | compareValue }}</td>
+                <td class="compare-organisations__json">{{ details.candidate | compareValue }}</td>
+              </tr>
+            }
+            @if (row.matchBase?.warnings?.length || row.matchCandidate?.warnings?.length) {
+              <tr>
+                <th>{{ 'dataSetCompare.warnings' | transloco }}</th>
+                <td>{{ row.matchBase?.warnings?.join('; ') }}</td>
+                <td>{{ row.matchCandidate?.warnings?.join('; ') }}</td>
+              </tr>
+            }
+          </table>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <app-table-skeleton
+      #skeleton
+      [columns]="6"
+      [loading]="loading()"
+      [missingText]="'dataSetCompare.noChanges' | transloco"
+    ></app-table-skeleton>
+    <ng-container *ngTemplateOutlet="skeleton.template()"></ng-container>
+  </ng-template>
+</p-table>

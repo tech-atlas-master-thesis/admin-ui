@@ -1,0 +1,91 @@
+<div class="compare-project-text">
+  <div class="compare-project-text__header">
+    <span class="compare-project-text__key">{{ row().key }}</span>
+    @if (row().textChanged.length) {
+      <p-select-button
+        size="small"
+        [options]="sideOptions"
+        optionValue="value"
+        [allowEmpty]="false"
+        [ngModel]="side()"
+        (ngModelChange)="side.set($event)"
+      >
+        <ng-template #item let-option>{{ option.label | transloco }}</ng-template>
+      </p-select-button>
+    }
+  </div>
+  @if (row().textChanged.length) {
+    <div class="compare-project-text__changed">
+      <i class="pi pi-exclamation-triangle"></i>
+      {{ 'dataSetCompare.projectText.textChanged' | transloco }}:
+      @for (field of row().textChanged; track field; let last = $last) {
+        {{ 'dataSetCompare.projectText.' + field | transloco }}{{ last ? '' : ', ' }}
+      }
+    </div>
+  }
+
+  <h4>{{ 'dataSetCompare.projectText.title' | transloco }}</h4>
+  <p class="compare-project-text__title">
+    @for (segment of title(); track $index) {
+      @if (segment.kind) {
+        <mark [class]="'compare-hit compare-hit--' + segment.kind">{{ segment.text }}</mark>
+      } @else {
+        <span>{{ segment.text }}</span>
+      }
+    }
+  </p>
+
+  <h4>{{ 'dataSetCompare.projectText.keywords' | transloco }}</h4>
+  <div class="compare-project-text__keywords">
+    @for (keyword of keywords(); track $index) {
+      <span class="compare-project-text__keyword">
+        @for (segment of keyword; track $index) {
+          @if (segment.kind) {
+            <mark [class]="'compare-hit compare-hit--' + segment.kind">{{ segment.text }}</mark>
+          } @else {
+            <span>{{ segment.text }}</span>
+          }
+        }
+      </span>
+    } @empty {
+      <span class="compare-project-text__empty">–</span>
+    }
+  </div>
+
+  <h4>{{ 'dataSetCompare.projectText.abstract' | transloco }}</h4>
+  @if (text().abstract) {
+    <p class="compare-project-text__abstract">
+      @for (segment of abstract(); track $index) {
+        @if (segment.kind) {
+          <mark [class]="'compare-hit compare-hit--' + segment.kind">{{ segment.text }}</mark>
+        } @else {
+          <span>{{ segment.text }}</span>
+        }
+      }
+    </p>
+  } @else {
+    <span class="compare-project-text__empty">{{ 'dataSetCompare.projectText.noAbstract' | transloco }}</span>
+  }
+
+  @if (hasHits()) {
+    <div class="compare-project-text__legend">
+      <span
+        ><mark class="compare-hit compare-hit--both">abc</mark>
+        {{ 'dataSetCompare.projectText.both' | transloco }}</span
+      >
+      <span>
+        <mark class="compare-hit compare-hit--candidate">abc</mark>
+        {{ 'dataSetCompare.projectText.candidateOnly' | transloco }}
+      </span>
+      <span
+        ><mark class="compare-hit compare-hit--base">abc</mark>
+        {{ 'dataSetCompare.projectText.baseOnly' | transloco }}</span
+      >
+      <span>
+        <mark class="compare-hit compare-hit--excluded">abc</mark>
+        {{ 'dataSetCompare.projectText.excluded' | transloco }}
+      </span>
+    </div>
+  }
+  <span class="compare-project-text__empty">{{ 'dataSetCompare.projectText.englishNote' | transloco }}</span>
+</div>

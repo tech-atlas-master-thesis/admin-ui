@@ -1,0 +1,554 @@
+<div class="default-page data-set-compare">
+  <h1 class="actions-header">
+    <span>{{ 'dataSetCompare.title' | transloco }}</span>
+    <div class="action-buttons">
+      <p-button
+        icon="pi pi-arrow-right-arrow-left"
+        [label]="'dataSetCompare.swap' | transloco"
+        [text]="true"
+        [disabled]="!store.pair()"
+        (onClick)="swap()"
+      ></p-button>
+      <p-button
+        icon="pi pi-refresh"
+        [label]="'dataSetCompare.recompute' | transloco"
+        [text]="true"
+        [loading]="recomputing()"
+        [disabled]="!comparison()"
+        (onClick)="recompute()"
+      ></p-button>
+      <p-button
+        icon="pi pi-file-pdf"
+        [label]="'dataSetCompare.report' | transloco"
+        [loading]="downloading()"
+        [disabled]="!comparison()"
+        (onClick)="downloadReport(false)"
+      ></p-button>
+      <p-button
+        icon="pi pi-file-pdf"
+        [label]="'dataSetCompare.reportWithAppendix' | transloco"
+        [outlined]="true"
+        [disabled]="!comparison() || downloading()"
+        (onClick)="downloadReport(true)"
+      ></p-button>
+    </div>
+  </h1>
+
+  @if (!store.pair()) {
+    <p-message severity="warn">{{ 'dataSetCompare.selectTwo' | transloco }}</p-message>
+  }
+  @if (store.error()) {
+    <p-message severity="error">
+      <div class="data-set-compare__error">
+        <span>{{ 'dataSetCompare.loadError' | transloco }}</span>
+        <p-button
+          [label]="'dashboard.retry' | transloco"
+          icon="pi pi-refresh"
+          severity="danger"
+          size="small"
+          [text]="true"
+          (onClick)="store.reload()"
+        ></p-button>
+      </div>
+    </p-message>
+  }
+  @if (store.loading()) {
+    <div class="data-set-compare__loading">
+      <p-progressbar mode="indeterminate" [style]="{ height: '4px' }"></p-progressbar>
+      <span>{{ 'dataSetCompare.computing' | transloco }}</span>
+    </div>
+  }
+
+  @if (comparison(); as c) {
+    <div class="data-set-compare__sides">
+      @for (side of [c.base, c.candidate]; track side.id; let first = $first) {
+        <p-card>
+          <div class="data-set-compare__side">
+            <p-tag
+              [severity]="first ? 'secondary' : 'info'"
+              [value]="(first ? 'dataSetCompare.base' : 'dataSetCompare.candidate') | transloco"
+            ></p-tag>
+            <a class="data-set-compare__link" [routerLink]="['/', 'datasets', 'dataset', side.id]">{{
+              side.pipelineName
+            }}</a>
+            <span class="data-set-compare__muted">
+              {{ side.id }}
+              @if (side.created) {
+                · {{ side.created.at | date: ('format.dateTime' | transloco) }} · {{ side.created.by.name }}
+              }
+            </span>
+            <span class="data-set-compare__muted">
+              {{ 'label.projects' | transloco }} {{ side.projects }} · {{ 'dataSetCompare.organisations' | transloco }}
+              {{ side.organisations }} · {{ 'dataSetCompare.grants' | transloco }} {{ side.grants }}
+            </span>
+          </div>
+        </p-card>
+      }
+    </div>
+
+    <div class="data-set-compare__metrics">
+      <app-metric-card
+        icon="pi-link"
+        [label]="'dataSetCompare.metric.links' | transloco"
+        [value]="c.links.candidate ?? undefined"
+      >
+        <span class="compare-positive">+{{ c.links.added }}</span> /
+        <span class="compare-negative">−{{ c.links.removed }}</span>
+        ({{ c.links.delta | compareDelta }})
+      </app-metric-card>
+      <app-metric-card
+        icon="pi-file"
+        [label]="'dataSetCompare.metric.projects' | transloco"
+        [value]="c.projects.candidate ?? undefined"
+      >
+        {{
+          'dataSetCompare.metric.projectsDetail'
+            | transloco: { entered: c.projects.counts.entered ?? 0, left: c.projects.counts.left ?? 0 }
+        }}
+      </app-metric-card>
+      <app-metric-card
+        icon="pi-building"
+        [label]="'dataSetCompare.metric.rorCoverage' | transloco"
+        [value]="coverage().get('ror')?.candidate"
+      >
+        {{ coverage().get('ror')?.delta | compareDelta }} · LEI {{ coverage().get('lei')?.delta | compareDelta }}
+      </app-metric-card>
+      <app-metric-card
+        icon="pi-map-marker"
+        [label]="'dataSetCompare.metric.geoCoverage' | transloco"
+        [value]="coverage().get('geo')?.candidate"
+      >
+        {{ coverage().get('geo')?.delta | compareDelta }} ·
+        {{ 'dataSetCompare.metric.geoMoved' | transloco: { count: c.organisations.geoMoves.flagged } }}
+      </app-metric-card>
+      <app-metric-card
+        icon="pi-exclamation-triangle"
+        [label]="'dataSetCompare.metric.conflicts' | transloco"
+        [value]="c.organisations.counts.conflict ?? 0"
+        [highlight]="(c.organisations.counts.conflict ?? 0) > 0"
+      >
+        {{ 'dataSetCompare.metric.conflictsDetail' | transloco }}
+      </app-metric-card>
+      <app-metric-card
+        icon="pi-share-alt"
+        [label]="'dataSetCompare.metric.edges' | transloco"
+        [value]="c.network.edges.candidate ?? undefined"
+      >
+        {{ c.network.edges.delta | compareDelta }}
+      </app-metric-card>
+    </div>
+
+    <p-tabs [value]="selectedTab()" (valueChange)="onTabChange($event)">
+      <p-tablist>
+        <p-tab value="overview">{{ 'dataSetCompare.tab.overview' | transloco }}</p-tab>
+        <p-tab value="technologies">{{ 'dataSetCompare.tab.technologies' | transloco }}</p-tab>
+        <p-tab value="organisations">{{ 'dataSetCompare.tab.organisations' | transloco }}</p-tab>
+        <p-tab value="grants">{{ 'dataSetCompare.tab.grants' | transloco }}</p-tab>
+        <p-tab value="network">{{ 'dataSetCompare.tab.network' | transloco }}</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+        <!-- Overview -->
+        <p-tabpanel value="overview">
+          <div class="data-set-compare__panel">
+            @if (c.findings.length) {
+              <section>
+                <h3>{{ 'dataSetCompare.findings' | transloco }}</h3>
+                <ul class="data-set-compare__findings">
+                  @for (finding of c.findings; track finding) {
+                    <li>{{ finding }}</li>
+                  }
+                </ul>
+              </section>
+            }
+            @if (c.snapshots.differs) {
+              <p-message severity="warn">{{ 'dataSetCompare.snapshotsDiffer' | transloco }}</p-message>
+            }
+            <section>
+              <h3>{{ 'dataSetCompare.configuration' | transloco }}</h3>
+              <table class="compare-detail-table">
+                <tr>
+                  <th>{{ 'dataSetCompare.column.step' | transloco }}</th>
+                  <th>{{ 'dataSetCompare.column.setting' | transloco }}</th>
+                  <th>{{ 'dataSetCompare.base' | transloco }}</th>
+                  <th>{{ 'dataSetCompare.candidate' | transloco }}</th>
+                </tr>
+                <tr>
+                  <td>projects_filter</td>
+                  <td>SCORE_THRESHOLD</td>
+                  <td>{{ c.config.thresholds.base }}</td>
+                  <td>{{ c.config.thresholds.candidate }}</td>
+                </tr>
+                @for (change of c.config.userConfig; track change.step + change.key) {
+                  @if (change.key !== 'SCORE_THRESHOLD') {
+                    <tr>
+                      <td>{{ change.step }}</td>
+                      <td>{{ change.key }}</td>
+                      <td class="data-set-compare__config-value">{{ change.base ?? '–' }}</td>
+                      <td class="data-set-compare__config-value">{{ change.candidate ?? '–' }}</td>
+                    </tr>
+                  }
+                }
+              </table>
+            </section>
+            <section>
+              <h3>{{ 'dataSetCompare.technologyConfiguration' | transloco }}</h3>
+              @if (c.config.technologies.length) {
+                <table class="compare-detail-table">
+                  <tr>
+                    <th>{{ 'dataSetCompare.column.technology' | transloco }}</th>
+                    <th>{{ 'label.field' | transloco }}</th>
+                    <th>{{ 'dataSetCompare.column.change' | transloco }}</th>
+                    <th>{{ 'dataSetCompare.column.searchTerms' | transloco }}</th>
+                    <th>{{ 'dataSetCompare.column.excludedTerms' | transloco }}</th>
+                  </tr>
+                  @for (tech of c.config.technologies; track tech.short) {
+                    <tr>
+                      <td>
+                        {{ tech.label }}
+                        @if (tech.labelBefore) {
+                          <span class="data-set-compare__muted"
+                            >({{ 'dataSetCompare.was' | transloco }} {{ tech.labelBefore }})</span
+                          >
+                        }
+                      </td>
+                      <td>
+                        {{ tech.field ?? '–' }}
+                        @if (tech.fieldBefore) {
+                          <span class="data-set-compare__muted"
+                            >({{ 'dataSetCompare.was' | transloco }} {{ tech.fieldBefore }})</span
+                          >
+                        }
+                      </td>
+                      <td>
+                        <p-tag
+                          [severity]="changeSeverity(tech.change)"
+                          [value]="'dataSetCompare.organisationChange.' + tech.change | transloco"
+                        ></p-tag>
+                      </td>
+                      <td>
+                        @for (term of tech.anyOf.added; track term) {
+                          <span class="compare-chip compare-chip--added">+ {{ term }}</span>
+                        }
+                        @for (term of tech.anyOf.removed; track term) {
+                          <span class="compare-chip compare-chip--removed">− {{ term }}</span>
+                        }
+                      </td>
+                      <td>
+                        @for (term of tech.excluded?.added ?? []; track term) {
+                          <span class="compare-chip compare-chip--added">+ {{ term }}</span>
+                        }
+                        @for (term of tech.excluded?.removed ?? []; track term) {
+                          <span class="compare-chip compare-chip--removed">− {{ term }}</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </table>
+              } @else {
+                <span class="data-set-compare__muted">{{ 'dataSetCompare.noTechnologyChanges' | transloco }}</span>
+              }
+            </section>
+            <div class="data-set-compare__grid">
+              <section>
+                <h3>{{ 'dataSetCompare.dataSources' | transloco }}</h3>
+                <table class="compare-detail-table">
+                  <tr>
+                    <th></th>
+                    <th class="compare-number">{{ 'dataSetCompare.base' | transloco }}</th>
+                    <th class="compare-number">{{ 'dataSetCompare.candidate' | transloco }}</th>
+                    <th class="compare-number">Δ</th>
+                  </tr>
+                  @for (source of dataSources(); track source.name) {
+                    <tr>
+                      <td>{{ source.name }}</td>
+                      <td class="compare-number">{{ source.base }}</td>
+                      <td class="compare-number">{{ source.candidate }}</td>
+                      <td class="compare-number">{{ source.delta | compareDelta }}</td>
+                    </tr>
+                  }
+                </table>
+              </section>
+              @if (snapshotRegistries().length) {
+                <section>
+                  <h3>{{ 'dataSetCompare.snapshots' | transloco }}</h3>
+                  <table class="compare-detail-table">
+                    <tr>
+                      <th></th>
+                      <th>{{ 'dataSetCompare.base' | transloco }}</th>
+                      <th>{{ 'dataSetCompare.candidate' | transloco }}</th>
+                    </tr>
+                    @for (registry of snapshotRegistries(); track registry) {
+                      <tr>
+                        <td>{{ registry }}</td>
+                        <td>{{ c.snapshots.base[registry] ?? '–' }}</td>
+                        <td>{{ c.snapshots.candidate[registry] ?? '–' }}</td>
+                      </tr>
+                    }
+                  </table>
+                </section>
+              }
+            </div>
+            <span class="data-set-compare__muted">
+              {{ 'dataSetCompare.computedAt' | transloco }} {{ c.computedAt | date: ('format.dateTime' | transloco) }}
+            </span>
+          </div>
+        </p-tabpanel>
+
+        <!-- Technologies -->
+        <p-tabpanel value="technologies">
+          <div class="data-set-compare__panel">
+            <section>
+              <h3>{{ 'dataSetCompare.linksPerTechnology' | transloco }}</h3>
+              <span class="data-set-compare__muted">{{ 'dataSetCompare.chartHint' | transloco }}</span>
+              <app-compare-technology-chart
+                [rows]="c.technologyLinks.perTechnology"
+                [selected]="selectedTechnologies()"
+                [addedLabel]="'dataSetCompare.link.added' | transloco"
+                [removedLabel]="'dataSetCompare.link.removed' | transloco"
+                (technologyClick)="toggleTechnology($event)"
+              ></app-compare-technology-chart>
+            </section>
+            <div class="data-set-compare__grid">
+              <section>
+                <h3>{{ 'dataSetCompare.linksPerField' | transloco }}</h3>
+                <table class="compare-detail-table">
+                  <tr>
+                    <th>{{ 'label.field' | transloco }}</th>
+                    <th class="compare-number">{{ 'dataSetCompare.base' | transloco }}</th>
+                    <th class="compare-number">{{ 'dataSetCompare.candidate' | transloco }}</th>
+                    <th class="compare-number">+</th>
+                    <th class="compare-number">−</th>
+                    <th class="compare-number">{{ 'dataSetCompare.column.overlap' | transloco }}</th>
+                  </tr>
+                  @for (row of c.technologyLinks.perField; track row.field) {
+                    <tr>
+                      <td>{{ row.field }}</td>
+                      <td class="compare-number">{{ row.base }}</td>
+                      <td class="compare-number">{{ row.candidate }}</td>
+                      <td class="compare-number compare-positive">{{ row.added || '' }}</td>
+                      <td class="compare-number compare-negative">{{ row.removed || '' }}</td>
+                      <td class="compare-number">{{ row.jaccard | comparePercent }}</td>
+                    </tr>
+                  }
+                </table>
+              </section>
+              @for (side of linkSides; track side) {
+                <section>
+                  <h3>{{ 'dataSetCompare.reasons.' + side | transloco }}</h3>
+                  <table class="compare-detail-table">
+                    @for (entry of sortedEntries(c.technologyLinks.linkReasons[side]); track entry[0]) {
+                      <tr>
+                        <td>{{ reasonKey(entry[0]) | transloco }}</td>
+                        <td class="compare-number">{{ entry[1] }}</td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td class="data-set-compare__muted">–</td>
+                      </tr>
+                    }
+                  </table>
+                  <h4>{{ 'dataSetCompare.hitsIn' | transloco }}</h4>
+                  <table class="compare-detail-table">
+                    @for (entry of sortedEntries(c.technologyLinks.linkProfiles[side]); track entry[0]) {
+                      <tr>
+                        <td>{{ entry[0] }}</td>
+                        <td class="compare-number">{{ entry[1] }}</td>
+                      </tr>
+                    }
+                  </table>
+                </section>
+              }
+              <section>
+                <h3>{{ 'dataSetCompare.borderline' | transloco }}</h3>
+                <span class="data-set-compare__muted">{{ 'dataSetCompare.borderlineHint' | transloco }}</span>
+                <table class="compare-detail-table">
+                  <tr>
+                    <th></th>
+                    <th class="compare-number">{{ 'dataSetCompare.threshold' | transloco }}</th>
+                    <th class="compare-number">{{ 'dataSetCompare.justBelow' | transloco }}</th>
+                    <th class="compare-number">{{ 'dataSetCompare.justAbove' | transloco }}</th>
+                  </tr>
+                  @for (entry of c.technologyLinks.borderline | keyvalue; track entry.key) {
+                    <tr>
+                      <td>{{ 'dataSetCompare.' + entry.key | transloco }}</td>
+                      <td class="compare-number">{{ entry.value.threshold }}</td>
+                      <td class="compare-number">{{ entry.value.below }}</td>
+                      <td class="compare-number">{{ entry.value.above }}</td>
+                    </tr>
+                  }
+                </table>
+              </section>
+              @if (c.technologyLinks.replacements.length) {
+                <section>
+                  <h3>{{ 'dataSetCompare.replacements' | transloco }}</h3>
+                  <table class="compare-detail-table">
+                    <tr>
+                      <th>{{ 'dataSetCompare.lost' | transloco }}</th>
+                      <th>{{ 'dataSetCompare.gained' | transloco }}</th>
+                      <th class="compare-number">{{ 'label.projects' | transloco }}</th>
+                    </tr>
+                    @for (item of c.technologyLinks.replacements.slice(0, 10); track item.from + item.to) {
+                      <tr>
+                        <td>{{ labels().get(item.from) ?? item.from }}</td>
+                        <td>{{ labels().get(item.to) ?? item.to }}</td>
+                        <td class="compare-number">{{ item.count }}</td>
+                      </tr>
+                    }
+                  </table>
+                </section>
+              }
+            </div>
+            <section>
+              <h3>{{ 'dataSetCompare.changedProjects' | transloco }}</h3>
+              <app-compare-projects></app-compare-projects>
+            </section>
+          </div>
+        </p-tabpanel>
+
+        <!-- Organisations -->
+        <p-tabpanel value="organisations">
+          <div class="data-set-compare__panel">
+            <div class="data-set-compare__split">
+              <section class="data-set-compare__coverage">
+                <h3>{{ 'dataSetCompare.coverage' | transloco }}</h3>
+                <table class="compare-detail-table data-set-compare__clickable">
+                  <tr>
+                    <th></th>
+                    <th class="compare-number">{{ 'dataSetCompare.base' | transloco }}</th>
+                    <th class="compare-number">{{ 'dataSetCompare.candidate' | transloco }}</th>
+                    <th class="compare-number">Δ</th>
+                    <th class="compare-number">{{ 'dataSetCompare.gained' | transloco }}</th>
+                    <th class="compare-number">{{ 'dataSetCompare.lost' | transloco }}</th>
+                    <th class="compare-number">{{ 'dataSetCompare.changed' | transloco }}</th>
+                  </tr>
+                  @for (row of c.organisations.coverage; track row.attribute) {
+                    <tr (click)="filterAttribute(row.attribute)">
+                      <td>{{ 'dataSetCompare.attribute.' + row.attribute | transloco }}</td>
+                      <td class="compare-number">{{ row.base }}</td>
+                      <td class="compare-number">{{ row.candidate }}</td>
+                      <td
+                        class="compare-number"
+                        [class.compare-positive]="row.delta > 0"
+                        [class.compare-negative]="row.delta < 0"
+                      >
+                        {{ row.delta | compareDelta }}
+                      </td>
+                      <td class="compare-number compare-positive">{{ row.gained || '' }}</td>
+                      <td class="compare-number compare-negative">{{ row.lost || '' }}</td>
+                      <td class="compare-number">{{ row.changed || '' }}</td>
+                    </tr>
+                  }
+                </table>
+                <span class="data-set-compare__muted">
+                  {{
+                    'dataSetCompare.geoMoves'
+                      | transloco
+                        : {
+                            moved: c.organisations.geoMoves.moved,
+                            flagged: c.organisations.geoMoves.flagged,
+                            median: c.organisations.geoMoves.medianKm ?? '–',
+                          }
+                  }}
+                </span>
+              </section>
+              <section class="data-set-compare__matrices">
+                <h3>{{ 'dataSetCompare.transitions' | transloco }}</h3>
+                <span class="data-set-compare__muted">{{ 'dataSetCompare.transitionsHint' | transloco }}</span>
+                <div class="data-set-compare__matrix-grid">
+                  @for (stage of stages; track stage) {
+                    <app-compare-transition-matrix
+                      [title]="'dataSetCompare.attribute.' + stage | transloco"
+                      [table]="c.organisations.transitions[stage]"
+                      [selected]="statusSelection(stage)"
+                      (cellClick)="filterStatus(stage, $event)"
+                    ></app-compare-transition-matrix>
+                  }
+                </div>
+              </section>
+            </div>
+            <section>
+              <h3>{{ 'dataSetCompare.changedOrganisations' | transloco }}</h3>
+              <app-compare-organisations></app-compare-organisations>
+            </section>
+          </div>
+        </p-tabpanel>
+
+        <!-- Grants and programmes -->
+        <p-tabpanel value="grants">
+          <div class="data-set-compare__panel">
+            <span>
+              {{
+                'dataSetCompare.grantsSummary'
+                  | transloco
+                    : {
+                        base: c.grants.grants.base,
+                        candidate: c.grants.grants.candidate,
+                        reassigned: c.grants.reassigned,
+                        projectsBase: c.grants.projects.base,
+                        projectsCandidate: c.grants.projects.candidate,
+                      }
+              }}
+            </span>
+            <section>
+              <h3>{{ 'dataSetCompare.programmes' | transloco }}</h3>
+              <app-compare-named kind="programmes"></app-compare-named>
+            </section>
+            <section>
+              <h3>{{ 'dataSetCompare.grants' | transloco }}</h3>
+              <app-compare-named kind="grants"></app-compare-named>
+            </section>
+          </div>
+        </p-tabpanel>
+
+        <!-- Network -->
+        <p-tabpanel value="network">
+          <div class="data-set-compare__panel">
+            <span>
+              {{
+                'dataSetCompare.edgesSummary'
+                  | transloco
+                    : {
+                        base: c.network.edges.base,
+                        candidate: c.network.edges.candidate,
+                        delta: (c.network.edges.delta | compareDelta),
+                      }
+              }}
+            </span>
+            <table class="compare-detail-table">
+              <tr>
+                <th>{{ 'label.field' | transloco }}</th>
+                <th>{{ 'dataSetCompare.column.technology' | transloco }}</th>
+                <th class="compare-number">
+                  {{ 'dataSetCompare.organisations' | transloco }} {{ 'dataSetCompare.base' | transloco }}
+                </th>
+                <th class="compare-number">{{ 'dataSetCompare.candidate' | transloco }}</th>
+                <th class="compare-number">Δ</th>
+                <th class="compare-number">+</th>
+                <th class="compare-number">−</th>
+                <th class="compare-number">{{ 'dataSetCompare.column.overlap' | transloco }}</th>
+              </tr>
+              @for (row of c.network.perTechnology; track row.short) {
+                <tr>
+                  <td>{{ row.field }}</td>
+                  <td>{{ row.label }}</td>
+                  <td class="compare-number">{{ row.organisations.base }}</td>
+                  <td class="compare-number">{{ row.organisations.candidate }}</td>
+                  <td
+                    class="compare-number"
+                    [class.compare-positive]="(row.organisations.delta ?? 0) > 0"
+                    [class.compare-negative]="(row.organisations.delta ?? 0) < 0"
+                  >
+                    {{ row.organisations.delta | compareDelta }}
+                  </td>
+                  <td class="compare-number compare-positive">{{ row.organisationsAdded || '' }}</td>
+                  <td class="compare-number compare-negative">{{ row.organisationsRemoved || '' }}</td>
+                  <td class="compare-number">{{ row.jaccard | comparePercent }}</td>
+                </tr>
+              }
+            </table>
+          </div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  }
+</div>

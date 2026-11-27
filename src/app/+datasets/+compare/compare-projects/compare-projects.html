@@ -1,0 +1,207 @@
+<p-table
+  [value]="data()?.items ?? []"
+  [lazy]="true"
+  [paginator]="true"
+  dataKey="key"
+  [first]="state().pagination.first ?? TableConstants.INITIAL_OFFSET"
+  [rows]="state().pagination.rows ?? TableConstants.INITIAL_LIMIT"
+  [totalRecords]="data()?.page?.totalRecords ?? 0"
+  [rowsPerPageOptions]="TableConstants.SIZE_OPTIONS"
+  sortMode="multiple"
+  [multiSortMeta]="state().sort"
+  (onSort)="onSort($event)"
+  (onPage)="onPage($event)"
+>
+  <ng-template #caption>
+    <div class="compare-projects__filters">
+      <input
+        pInputText
+        [placeholder]="'label.search' | transloco"
+        [ngModel]="state().filter.search"
+        (ngModelChange)="onFilter({ search: $event })"
+      />
+      <p-multi-select
+        [options]="changeOptions()"
+        [ngModel]="state().filter.change"
+        (ngModelChange)="onFilter({ change: $event })"
+        [placeholder]="'dataSetCompare.filter.change' | transloco"
+        [showClear]="true"
+      ></p-multi-select>
+      <p-multi-select
+        [options]="technologyOptions()"
+        [ngModel]="state().filter.technology"
+        (ngModelChange)="onFilter({ technology: $event })"
+        [placeholder]="'dataSetCompare.filter.technology' | transloco"
+        [filter]="true"
+        [showClear]="true"
+      ></p-multi-select>
+      <p-multi-select
+        [options]="dataSourceOptions()"
+        [ngModel]="state().filter.dataSource"
+        (ngModelChange)="onFilter({ dataSource: $event })"
+        [placeholder]="'dataSetCompare.filter.dataSource' | transloco"
+        [showClear]="true"
+      ></p-multi-select>
+    </div>
+  </ng-template>
+  <ng-template #header>
+    <tr>
+      <th style="width: 3rem"></th>
+      <th pSortableColumn="key">
+        <div class="table-header-with-actions">
+          {{ 'dataSetCompare.column.project' | transloco }}<p-sortIcon field="key"></p-sortIcon>
+        </div>
+      </th>
+      <th>{{ 'label.title' | transloco }}</th>
+      <th pSortableColumn="change">
+        <div class="table-header-with-actions">
+          {{ 'dataSetCompare.column.change' | transloco }}<p-sortIcon field="change"></p-sortIcon>
+        </div>
+      </th>
+      <th>{{ 'dataSetCompare.column.technologies' | transloco }}</th>
+      <th pSortableColumn="maxScoreDelta">
+        <div class="table-header-with-actions">
+          {{ 'dataSetCompare.column.maxScoreDelta' | transloco }}<p-sortIcon field="maxScoreDelta"></p-sortIcon>
+        </div>
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-row let-expanded="expanded">
+    <tr>
+      <td>
+        <p-button
+          type="button"
+          [pRowToggler]="row"
+          [text]="true"
+          [rounded]="true"
+          [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+        ></p-button>
+      </td>
+      <td class="compare-projects__key">{{ row.key }}</td>
+      <td>
+        <div class="compare-projects__title">
+          <span>{{ row.title }}</span>
+          <p-button
+            icon="pi pi-info-circle"
+            size="small"
+            [text]="true"
+            [rounded]="true"
+            [severity]="row.textChanged.length ? 'warn' : 'secondary'"
+            [pTooltip]="
+              (row.textChanged.length ? 'dataSetCompare.projectText.showChanged' : 'dataSetCompare.projectText.show')
+                | transloco
+            "
+            tooltipPosition="left"
+            [ariaLabel]="'dataSetCompare.projectText.show' | transloco"
+            (click)="showText($event, row)"
+          ></p-button>
+        </div>
+      </td>
+      <td>
+        <p-tag
+          [severity]="changeSeverity(row.change)"
+          [value]="'dataSetCompare.projectChange.' + row.change | transloco"
+        ></p-tag>
+      </td>
+      <td>
+        <div class="compare-projects__chips">
+          @for (short of row.added; track short) {
+            <span class="compare-chip compare-chip--added">+ {{ labels().get(short) ?? short }}</span>
+          }
+          @for (short of row.removed; track short) {
+            <span class="compare-chip compare-chip--removed">− {{ labels().get(short) ?? short }}</span>
+          }
+          @if (!row.added.length && !row.removed.length) {
+            @for (
+              short of row.technologiesCandidate.length ? row.technologiesCandidate : row.technologiesBase;
+              track short
+            ) {
+              <span class="compare-chip">{{ labels().get(short) ?? short }}</span>
+            }
+          }
+        </div>
+      </td>
+      <td class="compare-projects__number">{{ row.maxScoreDelta || '' }}</td>
+    </tr>
+  </ng-template>
+  <ng-template #expandedrow let-row>
+    <tr>
+      <td colspan="6">
+        <div class="compare-projects__detail">
+          <table class="compare-detail-table">
+            <tr>
+              <th>{{ 'dataSetCompare.column.technology' | transloco }}</th>
+              <th>{{ 'dataSetCompare.column.link' | transloco }}</th>
+              <th>{{ 'dataSetCompare.column.reason' | transloco }}</th>
+              <th class="compare-projects__number">{{ 'dataSetCompare.base' | transloco }}</th>
+              <th class="compare-projects__number">{{ 'dataSetCompare.candidate' | transloco }}</th>
+              @for (field of fields; track field) {
+                <th>{{ 'dataSetCompare.field.' + field | transloco }}</th>
+              }
+              <th>{{ 'dataSetCompare.column.termChanges' | transloco }}</th>
+            </tr>
+            @for (tech of row.technologies; track tech.short) {
+              <tr>
+                <td>{{ tech.label }}</td>
+                <td>
+                  <p-tag
+                    [severity]="changeSeverity(tech.link)"
+                    [value]="'dataSetCompare.link.' + tech.link | transloco"
+                  ></p-tag>
+                </td>
+                <td>{{ tech.reason ? (reasonKey(tech.reason) | transloco) : '' }}</td>
+                <td class="compare-projects__number" [class.compare-projects__passed]="tech.base?.passed">
+                  {{ tech.base?.score ?? '–' }}
+                </td>
+                <td class="compare-projects__number" [class.compare-projects__passed]="tech.candidate?.passed">
+                  {{ tech.candidate?.score ?? '–' }}
+                </td>
+                @for (field of fields; track field) {
+                  <td>
+                    @for (hit of hits(tech.candidate ?? tech.base, field); track hit.term) {
+                      <span class="compare-chip">{{ hit.term }} ×{{ hit.count }}</span>
+                    }
+                  </td>
+                }
+                <td>
+                  @for (term of tech.newTerms; track term) {
+                    <span class="compare-chip compare-chip--added">+ {{ term }}</span>
+                  }
+                  @for (term of tech.lostTerms; track term) {
+                    <span class="compare-chip compare-chip--removed">− {{ term }}</span>
+                  }
+                </td>
+              </tr>
+            }
+          </table>
+          @if (row.organisationsAdded.length || row.organisationsRemoved.length) {
+            <div class="compare-projects__organisations">
+              <span>{{ 'dataSetCompare.organisationLinks' | transloco }}:</span>
+              @for (name of row.organisationsAdded; track name) {
+                <span class="compare-chip compare-chip--added">+ {{ name }}</span>
+              }
+              @for (name of row.organisationsRemoved; track name) {
+                <span class="compare-chip compare-chip--removed">− {{ name }}</span>
+              }
+            </div>
+          }
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <app-table-skeleton
+      #skeleton
+      [columns]="6"
+      [loading]="loading()"
+      [missingText]="'dataSetCompare.noChanges' | transloco"
+    ></app-table-skeleton>
+    <ng-container *ngTemplateOutlet="skeleton.template()"></ng-container>
+  </ng-template>
+</p-table>
+
+<p-popover #textPopover>
+  @if (textRow(); as row) {
+    <app-compare-project-text [row]="row"></app-compare-project-text>
+  }
+</p-popover>

@@ -1,0 +1,73 @@
+.compare-technology-chart {
+  width: 100%;
+  overflow-x: auto;
+
+  svg {
+    display: block;
+    font-size: 0.8rem;
+  }
+
+  &__row {
+    cursor: pointer;
+
+    &:hover .compare-technology-chart__hit {
+      fill: var(--p-content-hover-background);
+    }
+
+    &--selected .compare-technology-chart__hit {
+      fill: var(--p-highlight-background);
+    }
+  }
+
+  &__hit {
+    fill: transparent;
+  }
+
+  &__label {
+    fill: var(--p-text-color);
+  }
+
+  &__value {
+    fill: var(--p-text-muted-color);
+    font-size: 0.75rem;
+  }
+
+  &__bar--added {
+    fill: var(--p-green-600);
+  }
+
+  &__bar--removed {
+    fill: var(--p-red-600);
+  }
+
+  &__zero {
+    stroke: var(--p-text-muted-color);
+  }
+
+  &__axis text {
+    fill: var(--p-text-muted-color);
+  }
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--p-text-muted-color);
+    font-size: 0.8rem;
+  }
+
+  &__swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-left: 0.5rem;
+
+    &--added {
+      background: var(--p-green-600);
+    }
+
+    &--removed {
+      background: var(--p-red-600);
+    }
+  }
+}

@@ -1,0 +1,13 @@
+.data-sets {
+  &__toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  &__hint {
+    color: var(--p-text-muted-color);
+    font-size: 0.875rem;
+  }
+}

@@ -1,0 +1,52 @@
+.compare-transition-matrix {
+  &__title {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  table {
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  th,
+  td {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--p-content-border-color);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  th {
+    background: var(--p-content-hover-background);
+    font-weight: 500;
+  }
+
+  &__corner {
+    color: var(--p-text-muted-color);
+  }
+
+  td {
+    min-width: 3rem;
+    background: rgb(from var(--p-red-500) r g b / var(--cell-opacity, 0));
+  }
+
+  &__cell--diagonal {
+    color: var(--p-text-muted-color);
+  }
+
+  &__cell--clickable {
+    cursor: pointer;
+
+    &:hover {
+      outline: 2px solid var(--p-primary-color);
+      outline-offset: -2px;
+    }
+  }
+
+  &__cell--selected {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: -2px;
+    font-weight: 600;
+  }
+}

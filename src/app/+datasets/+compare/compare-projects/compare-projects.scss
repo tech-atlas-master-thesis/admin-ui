@@ -1,0 +1,59 @@
+@use '../compare-shared';
+
+.compare-projects {
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    p-multi-select {
+      min-width: 12rem;
+    }
+  }
+
+  &__title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.25rem;
+
+    p-button {
+      flex-shrink: 0;
+      margin-top: -0.4rem;
+    }
+  }
+
+  &__key {
+    white-space: nowrap;
+    font-family: monospace;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  &__number {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  &__passed {
+    font-weight: 600;
+  }
+
+  &__detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.5rem 0 0.5rem 3rem;
+  }
+
+  &__organisations {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+  }
+}

@@ -143,7 +143,9 @@
   },
   "dataSets": {
     "breadcrumbKey": "Data Sets",
-    "title": "Data Sets"
+    "title": "Data Sets",
+    "compare": "Compare",
+    "compareHint": "Select two data sets to compare ({{count}}/2 selected)"
   },
   "dataSet": {
     "breadcrumbKey": "Data Set",
@@ -159,6 +161,173 @@
   "dataSetObjects": {
     "rawData": "Raw Data Object",
     "includeData": "Include additional Data"
+  },
+  "dataSetCompare": {
+    "breadcrumbKey": "Compare",
+    "title": "Compare Data Sets",
+    "base": "Base",
+    "candidate": "Candidate",
+    "was": "was",
+    "status": "Status",
+    "matchDetails": "Match",
+    "warnings": "Warnings",
+    "gained": "Gained",
+    "lost": "Lost",
+    "changed": "Changed",
+    "organisations": "Organisations",
+    "grants": "Grants",
+    "programmes": "Programmes",
+    "swap": "Swap",
+    "recompute": "Recompute",
+    "report": "PDF Report",
+    "reportWithAppendix": "PDF with Appendix",
+    "selectTwo": "Select two data sets in the data set list to compare them.",
+    "loadError": "The comparison could not be loaded.",
+    "computing": "Comparing the data sets. The first comparison of a pair can take a moment, afterwards it is cached.",
+    "computedAt": "Compared at",
+    "findings": "Findings",
+    "configuration": "Pipeline Settings",
+    "technologyConfiguration": "Technology Configuration",
+    "noTechnologyChanges": "The technology configurations are identical.",
+    "snapshotsDiffer": "The data sets were enriched against different registry snapshots. Enrichment changes may come from the registry data rather than from the configuration.",
+    "dataSources": "Projects per Data Source",
+    "snapshots": "Registry Snapshots",
+    "linksPerTechnology": "Project Links per Technology",
+    "chartHint": "Click a technology to filter the project list below.",
+    "linksPerField": "Links per Field",
+    "reasons": {
+      "added": "Why Links Were Added",
+      "removed": "Why Links Were Removed"
+    },
+    "hitsIn": "Search term hits in",
+    "borderline": "Borderline Scores",
+    "borderlineHint": "Technology scores within ±20 % of the threshold.",
+    "threshold": "Threshold",
+    "justBelow": "Just below",
+    "justAbove": "Just above",
+    "replacements": "Technology Replacements",
+    "changedProjects": "Changed Projects",
+    "changedOrganisations": "Changed Organisations",
+    "organisationLinks": "Organisation links",
+    "coverage": "Coverage",
+    "transitions": "Status Transitions",
+    "transitionsHint": "Rows: base, columns: candidate. Click a cell to filter the organisations.",
+    "geoMoves": "Coordinates moved for {{moved}} organisations (median {{median}} km), {{flagged}} by more than 5 km.",
+    "grantsSummary": "Grants: {{base}} → {{candidate}}, {{reassigned}} assigned to another programme. Projects counted on grants: {{projectsBase}} → {{projectsCandidate}}.",
+    "edgesSummary": "Technology–organisation edges: {{base}} → {{candidate}} ({{delta}})",
+    "noChanges": "No changes",
+    "tab": {
+      "overview": "Overview",
+      "technologies": "Technology Links",
+      "organisations": "Organisation Enrichment",
+      "grants": "Grants & Programmes",
+      "network": "Network"
+    },
+    "metric": {
+      "links": "Project–Technology Links",
+      "projects": "Projects",
+      "projectsDetail": "{{entered}} entered, {{left}} left",
+      "rorCoverage": "Organisations with ROR",
+      "geoCoverage": "Organisations with Coordinates",
+      "geoMoved": "{{count}} moved > 5 km",
+      "conflicts": "Identifier Conflicts",
+      "conflictsDetail": "Different ROR, LEI or Firmenbuchnummer",
+      "edges": "Technology–Organisation Edges"
+    },
+    "column": {
+      "project": "Project",
+      "change": "Change",
+      "technologies": "Technologies",
+      "technology": "Technology",
+      "maxScoreDelta": "Max. score Δ",
+      "link": "Link",
+      "reason": "Reason",
+      "termChanges": "Term changes",
+      "attributes": "Changed attributes",
+      "geoDistance": "Moved",
+      "projectsDelta": "Projects Δ",
+      "overlap": "Overlap",
+      "step": "Step",
+      "setting": "Setting",
+      "searchTerms": "Search terms",
+      "excludedTerms": "Excluded terms"
+    },
+    "filter": {
+      "change": "Change",
+      "technology": "Technology",
+      "dataSource": "Data source",
+      "attribute": "Attribute",
+      "geoFlag": "Moved > 5 km"
+    },
+    "field": {
+      "title": "Title hits",
+      "keywords": "Keyword hits",
+      "abstract": "Abstract hits"
+    },
+    "link": {
+      "added": "added",
+      "removed": "removed",
+      "unchanged": "unchanged",
+      "none": "not linked"
+    },
+    "reason": {
+      "technologyAdded": "Technology added",
+      "technologyRemoved": "Technology removed",
+      "projectEntered": "Project entered",
+      "projectLeft": "Project left",
+      "thresholdChanged": "Threshold changed",
+      "scoreChanged": "Score changed",
+      "unknown": "Unknown",
+      "textChanged": "Project text changed"
+    },
+    "projectChange": {
+      "changed": "Technologies changed",
+      "entered": "Entered",
+      "left": "Left",
+      "organisations": "Organisations changed"
+    },
+    "organisationChange": {
+      "conflict": "Conflict",
+      "changed": "Changed",
+      "added": "Added",
+      "removed": "Removed",
+      "renamed": "Renamed"
+    },
+    "named": {
+      "programme": "Programme",
+      "projects": "Projects",
+      "grants": "Grants"
+    },
+    "attribute": {
+      "ror": "ROR",
+      "lei": "LEI",
+      "gleif": "GLEIF",
+      "firmenbuchnummer": "Firmenbuchnummer",
+      "geo": "Coordinates",
+      "precision": "Geo precision",
+      "website": "Website",
+      "type": "Type",
+      "country_code": "Country",
+      "state": "State",
+      "city": "City",
+      "postal_code": "Postal code",
+      "street": "Street",
+      "house_number": "House number"
+    },
+    "projectText": {
+      "show": "Show title, keywords and abstract",
+      "showChanged": "Show title, keywords and abstract – the text differs between the runs",
+      "title": "Title",
+      "keywords": "Keywords",
+      "abstract": "Abstract",
+      "noAbstract": "No abstract stored for this project.",
+      "textChanged": "Text differs between the runs",
+      "both": "matched in both runs",
+      "candidateOnly": "matched only in the candidate",
+      "baseOnly": "matched only in the base",
+      "excluded": "excluded term",
+      "englishNote": "English title, keywords and abstract are also scored but not stored, so their hits are not highlighted here."
+    }
   },
   "configurations": {
     "breadcrumbKey": "Configurations",

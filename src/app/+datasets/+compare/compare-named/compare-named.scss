@@ -1,0 +1,17 @@
+@use '../compare-shared';
+
+.compare-named {
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    p-multi-select {
+      min-width: 12rem;
+    }
+  }
+
+  &__changed {
+    font-weight: 600;
+  }
+}

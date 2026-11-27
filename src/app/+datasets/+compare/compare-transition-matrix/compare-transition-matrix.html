@@ -1,0 +1,27 @@
+<div class="compare-transition-matrix">
+  <div class="compare-transition-matrix__title">{{ title() }}</div>
+  <table>
+    <tr>
+      <th class="compare-transition-matrix__corner">↓ / →</th>
+      @for (state of table().states; track state) {
+        <th>{{ state }}</th>
+      }
+    </tr>
+    @for (row of matrix(); track row.base) {
+      <tr>
+        <th>{{ row.base }}</th>
+        @for (cell of row.cells; track cell.candidate) {
+          <td
+            [class.compare-transition-matrix__cell--diagonal]="cell.diagonal"
+            [class.compare-transition-matrix__cell--selected]="isSelected(cell.base, cell.candidate)"
+            [class.compare-transition-matrix__cell--clickable]="cell.count > 0"
+            [style.--cell-opacity]="cell.opacity"
+            (click)="cell.count > 0 && cellClick.emit({ base: cell.base, candidate: cell.candidate })"
+          >
+            {{ cell.count || '' }}
+          </td>
+        }
+      </tr>
+    }
+  </table>
+</div>

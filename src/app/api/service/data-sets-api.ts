@@ -12,6 +12,17 @@ import { DataSetObjectBase } from '@api/models/dataset/data-set-object-base';
 import { DataSetDto } from '@api/models/dataset/data-set-dto';
 import { DataSetObjectType } from '@api/models/dataset/data-set-object-type';
 import { API_BASE_URL } from '@api/service/api-base-url.token';
+import {
+  DataSetComparisonDto,
+  NamedComparisonFilter,
+  NamedComparisonRowDto,
+  OrganisationComparisonFilter,
+  OrganisationComparisonRowDto,
+  ProjectComparisonFilter,
+  ProjectComparisonRowDto,
+} from '@api/models/dataset/data-set-comparison-dto';
+
+type QueryParams = Record<string, string | number | boolean | (string | number | boolean)[]>;
 
 export class DataSetsApi extends Api {
   protected readonly httpClient = inject(HttpClient);
@@ -78,5 +89,92 @@ export class DataSetsApi extends Api {
         includeData: includeData ?? false,
       },
     });
+  }
+
+  getComparison(base: string, candidate: string) {
+    return this.get<DataSetComparisonDto>('/datasets/compare', { params: { base, candidate } });
+  }
+
+  deleteComparison(base: string, candidate: string) {
+    return this.delete<unknown>('/datasets/compare', { params: { base, candidate } });
+  }
+
+  getComparisonProjects(
+    base: string,
+    candidate: string,
+    pagination: PaginatorState,
+    filter: ProjectComparisonFilter,
+    sort: SortMeta[],
+  ) {
+    return this.get<PaginatedListDto<ProjectComparisonRowDto>>('/datasets/compare/projects', {
+      params: {
+        ...this.comparisonParams(base, candidate, pagination, sort, filter.search),
+        change: filter.change,
+        technology: filter.technology,
+        dataSource: filter.dataSource,
+      },
+    });
+  }
+
+  getComparisonOrganisations(
+    base: string,
+    candidate: string,
+    pagination: PaginatorState,
+    filter: OrganisationComparisonFilter,
+    sort: SortMeta[],
+  ) {
+    const params: QueryParams = {
+      ...this.comparisonParams(base, candidate, pagination, sort, filter.search),
+      change: filter.change,
+      attribute: filter.attribute,
+    };
+    if (filter.status) {
+      params['statusStage'] = filter.status.stage;
+      params['statusBase'] = filter.status.base;
+      params['statusCandidate'] = filter.status.candidate;
+    }
+    if (filter.geoFlag !== undefined) {
+      params['geoFlag'] = filter.geoFlag;
+    }
+    return this.get<PaginatedListDto<OrganisationComparisonRowDto>>('/datasets/compare/organisations', { params });
+  }
+
+  getComparisonNamed(
+    kind: 'grants' | 'programmes',
+    base: string,
+    candidate: string,
+    pagination: PaginatorState,
+    filter: NamedComparisonFilter,
+    sort: SortMeta[],
+  ) {
+    return this.get<PaginatedListDto<NamedComparisonRowDto>>(`/datasets/compare/${kind}`, {
+      params: { ...this.comparisonParams(base, candidate, pagination, sort, filter.search), change: filter.change },
+    });
+  }
+
+  getComparisonReport(base: string, candidate: string, appendix: boolean) {
+    return this.getFile('/datasets/compare/report', { params: { base, candidate, appendix } });
+  }
+
+  private comparisonParams(
+    base: string,
+    candidate: string,
+    pagination: PaginatorState,
+    sort: SortMeta[],
+    search: string,
+  ): QueryParams {
+    const params: QueryParams = {
+      base,
+      candidate,
+      offset: pagination.first ?? TableConstants.INITIAL_OFFSET,
+      limit: pagination.rows ?? TableConstants.INITIAL_LIMIT,
+    };
+    if (sort.length) {
+      params['sort'] = SortUtil.getSortString(sort);
+    }
+    if (search) {
+      params['search'] = search;
+    }
+    return params;
   }
 }

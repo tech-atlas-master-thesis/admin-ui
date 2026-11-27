@@ -1,0 +1,37 @@
+@use '../compare-shared';
+
+.compare-organisations {
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+
+    p-multi-select {
+      min-width: 12rem;
+    }
+  }
+
+  &__checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  &__muted {
+    color: var(--p-text-muted-color);
+    font-size: 0.85rem;
+  }
+
+  &__detail {
+    padding: 0.5rem 0 0.5rem 3rem;
+    overflow-x: auto;
+  }
+
+  &__json {
+    font-family: monospace;
+    font-size: 0.75rem;
+    max-width: 32rem;
+    word-break: break-word;
+  }
+}

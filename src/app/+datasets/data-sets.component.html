@@ -1,6 +1,9 @@
 @if (dataSetsStore.dataSets(); as dataSets) {
   <p-table
     [value]="dataSets"
+    dataKey="id"
+    [selection]="selectedDataSets()"
+    (selectionChange)="onSelectionChange($event)"
     [lazy]="true"
     [paginator]="true"
     [first]="dataSetsStore.pagination().first ?? TableConstants.INITIAL_OFFSET"
@@ -14,8 +17,22 @@
     (onSort)="onSort($event)"
     (onPage)="onPage($event)"
   >
+    <ng-template #caption>
+      <div class="data-sets__toolbar">
+        <span class="data-sets__hint">
+          {{ 'dataSets.compareHint' | transloco: { count: selectedDataSets().length } }}
+        </span>
+        <p-button
+          icon="pi pi-arrow-right-arrow-left"
+          [label]="'dataSets.compare' | transloco"
+          [disabled]="selectedDataSets().length !== 2"
+          (onClick)="onCompare()"
+        ></p-button>
+      </div>
+    </ng-template>
     <ng-template #header>
       <tr>
+        <th style="width: 3rem"></th>
         <th style="width: 25%" pSortableColumn="_id">
           <div class="table-header-with-actions">
             <span>{{ 'label.id' | transloco }}</span>
@@ -80,6 +97,9 @@
     </ng-template>
     <ng-template #body let-dataSet>
       <tr>
+        <td>
+          <p-tableCheckbox [value]="dataSet"></p-tableCheckbox>
+        </td>
         <td>
           <a [routerLink]="['dataset', dataSet.id]">{{ dataSet.id }}</a>
         </td>

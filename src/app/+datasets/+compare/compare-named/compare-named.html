@@ -1,0 +1,85 @@
+<p-table
+  [value]="data()?.items ?? []"
+  [lazy]="true"
+  [paginator]="true"
+  [first]="state().pagination.first ?? TableConstants.INITIAL_OFFSET"
+  [rows]="state().pagination.rows ?? TableConstants.INITIAL_LIMIT"
+  [totalRecords]="data()?.page?.totalRecords ?? 0"
+  [rowsPerPageOptions]="TableConstants.SIZE_OPTIONS"
+  sortMode="multiple"
+  [multiSortMeta]="state().sort"
+  (onSort)="onSort($event)"
+  (onPage)="onPage($event)"
+>
+  <ng-template #caption>
+    <div class="compare-named__filters">
+      <input
+        pInputText
+        [placeholder]="'label.search' | transloco"
+        [ngModel]="state().filter.search"
+        (ngModelChange)="onFilter({ search: $event })"
+      />
+      <p-multi-select
+        [options]="changeOptions()"
+        [ngModel]="state().filter.change"
+        (ngModelChange)="onFilter({ change: $event })"
+        [placeholder]="'dataSetCompare.filter.change' | transloco"
+        [showClear]="true"
+      ></p-multi-select>
+    </div>
+  </ng-template>
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="name">
+        <div class="table-header-with-actions">
+          {{ 'label.name' | transloco }}<p-sortIcon field="name"></p-sortIcon>
+        </div>
+      </th>
+      <th pSortableColumn="change">
+        <div class="table-header-with-actions">
+          {{ 'dataSetCompare.column.change' | transloco }}<p-sortIcon field="change"></p-sortIcon>
+        </div>
+      </th>
+      @for (column of columns(); track column) {
+        <th>{{ 'dataSetCompare.named.' + column | transloco }}</th>
+      }
+      <th pSortableColumn="projectsDelta">
+        <div class="table-header-with-actions">
+          {{ 'dataSetCompare.column.projectsDelta' | transloco }}<p-sortIcon field="projectsDelta"></p-sortIcon>
+        </div>
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-row>
+    <tr>
+      <td>{{ row.name }}</td>
+      <td>
+        <p-tag
+          [severity]="changeSeverity(row.change)"
+          [value]="'dataSetCompare.organisationChange.' + row.change | transloco"
+        ></p-tag>
+      </td>
+      @for (column of columns(); track column) {
+        <td [class.compare-named__changed]="row.changedAttributes.includes(column)">
+          {{ row.base?.[column] | compareValue }} → {{ row.candidate?.[column] | compareValue }}
+        </td>
+      }
+      <td
+        class="compare-number"
+        [class.compare-positive]="row.projectsDelta > 0"
+        [class.compare-negative]="row.projectsDelta < 0"
+      >
+        {{ row.projectsDelta | compareDelta }}
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <app-table-skeleton
+      #skeleton
+      [columns]="columns().length + 3"
+      [loading]="loading()"
+      [missingText]="'dataSetCompare.noChanges' | transloco"
+    ></app-table-skeleton>
+    <ng-container *ngTemplateOutlet="skeleton.template()"></ng-container>
+  </ng-template>
+</p-table>

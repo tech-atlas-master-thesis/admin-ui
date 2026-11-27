@@ -143,7 +143,9 @@
   },
   "dataSets": {
     "breadcrumbKey": "Datensätze",
-    "title": "Datensätze"
+    "title": "Datensätze",
+    "compare": "Vergleichen",
+    "compareHint": "Wähle zwei Datensätze zum Vergleichen aus ({{count}}/2 ausgewählt)"
   },
   "dataSet": {
     "breadcrumbKey": "Datensatz",
@@ -159,6 +161,173 @@
   "dataSetObjects": {
     "rawData": "Rohe Datenobjekte",
     "includeData": "Erweiterte Daten inkludieren"
+  },
+  "dataSetCompare": {
+    "breadcrumbKey": "Vergleich",
+    "title": "Datensätze vergleichen",
+    "base": "Basis",
+    "candidate": "Kandidat",
+    "was": "vorher",
+    "status": "Status",
+    "matchDetails": "Zuordnung",
+    "warnings": "Warnungen",
+    "gained": "Neu",
+    "lost": "Verloren",
+    "changed": "Geändert",
+    "organisations": "Organisationen",
+    "grants": "Förderungen",
+    "programmes": "Programme",
+    "swap": "Tauschen",
+    "recompute": "Neu berechnen",
+    "report": "PDF-Bericht",
+    "reportWithAppendix": "PDF mit Anhang",
+    "selectTwo": "Wähle in der Datensatzliste zwei Datensätze aus, um sie zu vergleichen.",
+    "loadError": "Der Vergleich konnte nicht geladen werden.",
+    "computing": "Die Datensätze werden verglichen. Der erste Vergleich eines Paares kann etwas dauern, danach wird er zwischengespeichert.",
+    "computedAt": "Verglichen am",
+    "findings": "Erkenntnisse",
+    "configuration": "Pipeline-Einstellungen",
+    "technologyConfiguration": "Technologie-Konfiguration",
+    "noTechnologyChanges": "Die Technologie-Konfigurationen sind identisch.",
+    "snapshotsDiffer": "Die Datensätze wurden mit unterschiedlichen Registry-Snapshots angereichert. Änderungen bei der Anreicherung können auch aus den Registry-Daten statt aus der Konfiguration stammen.",
+    "dataSources": "Projekte pro Datenquelle",
+    "snapshots": "Registry-Snapshots",
+    "linksPerTechnology": "Projektzuordnungen pro Technologie",
+    "chartHint": "Klicke auf eine Technologie, um die Projektliste unten zu filtern.",
+    "linksPerField": "Zuordnungen pro Feld",
+    "reasons": {
+      "added": "Warum Zuordnungen hinzukamen",
+      "removed": "Warum Zuordnungen wegfielen"
+    },
+    "hitsIn": "Suchbegriff-Treffer in",
+    "borderline": "Grenzwertige Scores",
+    "borderlineHint": "Technologie-Scores innerhalb von ±20 % des Schwellenwerts.",
+    "threshold": "Schwellenwert",
+    "justBelow": "Knapp darunter",
+    "justAbove": "Knapp darüber",
+    "replacements": "Technologie-Wechsel",
+    "changedProjects": "Geänderte Projekte",
+    "changedOrganisations": "Geänderte Organisationen",
+    "organisationLinks": "Organisationszuordnungen",
+    "coverage": "Abdeckung",
+    "transitions": "Statusübergänge",
+    "transitionsHint": "Zeilen: Basis, Spalten: Kandidat. Klicke auf eine Zelle, um die Organisationen zu filtern.",
+    "geoMoves": "Koordinaten von {{moved}} Organisationen verschoben (Median {{median}} km), {{flagged}} um mehr als 5 km.",
+    "grantsSummary": "Förderungen: {{base}} → {{candidate}}, {{reassigned}} einem anderen Programm zugeordnet. Projekte auf Förderungen: {{projectsBase}} → {{projectsCandidate}}.",
+    "edgesSummary": "Kanten Technologie–Organisation: {{base}} → {{candidate}} ({{delta}})",
+    "noChanges": "Keine Änderungen",
+    "tab": {
+      "overview": "Übersicht",
+      "technologies": "Technologie-Zuordnungen",
+      "organisations": "Organisations-Anreicherung",
+      "grants": "Förderungen & Programme",
+      "network": "Netzwerk"
+    },
+    "metric": {
+      "links": "Projekt–Technologie-Zuordnungen",
+      "projects": "Projekte",
+      "projectsDetail": "{{entered}} neu, {{left}} entfallen",
+      "rorCoverage": "Organisationen mit ROR",
+      "geoCoverage": "Organisationen mit Koordinaten",
+      "geoMoved": "{{count}} > 5 km verschoben",
+      "conflicts": "Identifikator-Konflikte",
+      "conflictsDetail": "Andere ROR, LEI oder Firmenbuchnummer",
+      "edges": "Kanten Technologie–Organisation"
+    },
+    "column": {
+      "project": "Projekt",
+      "change": "Änderung",
+      "technologies": "Technologien",
+      "technology": "Technologie",
+      "maxScoreDelta": "Max. Score-Δ",
+      "link": "Zuordnung",
+      "reason": "Grund",
+      "termChanges": "Begriffsänderungen",
+      "attributes": "Geänderte Attribute",
+      "geoDistance": "Verschoben",
+      "projectsDelta": "Projekte Δ",
+      "overlap": "Überlappung",
+      "step": "Schritt",
+      "setting": "Einstellung",
+      "searchTerms": "Suchbegriffe",
+      "excludedTerms": "Ausschlussbegriffe"
+    },
+    "filter": {
+      "change": "Änderung",
+      "technology": "Technologie",
+      "dataSource": "Datenquelle",
+      "attribute": "Attribut",
+      "geoFlag": "> 5 km verschoben"
+    },
+    "field": {
+      "title": "Treffer im Titel",
+      "keywords": "Treffer in Keywords",
+      "abstract": "Treffer im Abstract"
+    },
+    "link": {
+      "added": "hinzugefügt",
+      "removed": "entfernt",
+      "unchanged": "unverändert",
+      "none": "nicht zugeordnet"
+    },
+    "reason": {
+      "technologyAdded": "Technologie hinzugefügt",
+      "technologyRemoved": "Technologie entfernt",
+      "projectEntered": "Projekt neu",
+      "projectLeft": "Projekt entfallen",
+      "thresholdChanged": "Schwellenwert geändert",
+      "scoreChanged": "Score geändert",
+      "unknown": "Unbekannt",
+      "textChanged": "Projekttext geändert"
+    },
+    "projectChange": {
+      "changed": "Technologien geändert",
+      "entered": "Neu",
+      "left": "Entfallen",
+      "organisations": "Organisationen geändert"
+    },
+    "organisationChange": {
+      "conflict": "Konflikt",
+      "changed": "Geändert",
+      "added": "Hinzugefügt",
+      "removed": "Entfernt",
+      "renamed": "Umbenannt"
+    },
+    "named": {
+      "programme": "Programm",
+      "projects": "Projekte",
+      "grants": "Förderungen"
+    },
+    "attribute": {
+      "ror": "ROR",
+      "lei": "LEI",
+      "gleif": "GLEIF",
+      "firmenbuchnummer": "Firmenbuchnummer",
+      "geo": "Koordinaten",
+      "precision": "Geo-Genauigkeit",
+      "website": "Website",
+      "type": "Typ",
+      "country_code": "Land",
+      "state": "Bundesland",
+      "city": "Stadt",
+      "postal_code": "PLZ",
+      "street": "Straße",
+      "house_number": "Hausnummer"
+    },
+    "projectText": {
+      "show": "Titel, Keywords und Abstract anzeigen",
+      "showChanged": "Titel, Keywords und Abstract anzeigen – der Text unterscheidet sich zwischen den Läufen",
+      "title": "Titel",
+      "keywords": "Keywords",
+      "abstract": "Abstract",
+      "noAbstract": "Für dieses Projekt ist kein Abstract gespeichert.",
+      "textChanged": "Text unterscheidet sich zwischen den Läufen",
+      "both": "in beiden Läufen gefunden",
+      "candidateOnly": "nur im Kandidaten gefunden",
+      "baseOnly": "nur in der Basis gefunden",
+      "excluded": "Ausschlussbegriff",
+      "englishNote": "Englische Titel, Keywords und Abstracts werden ebenfalls bewertet, aber nicht gespeichert, daher sind ihre Treffer hier nicht markiert."
+    }
   },
   "configurations": {
     "breadcrumbKey": "Konfigurationen",
